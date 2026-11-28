@@ -1,0 +1,523 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560" role="img" aria-labelledby="title desc">
+<title id="title">How Voiceover works</title>
+<desc id="desc">A video or audio file goes in. Whisper transcribes it into phrases with start times. You correct the words on a local review page. Kokoro speaks each corrected line and fits it into the original phrase slot, speeding it up slightly if needed. The new narration replaces the original audio, and every line starts on its original cue.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#141c33"/>
+    <stop offset="1" stop-color="#0a0f1d"/>
+  </linearGradient>
+  <radialGradient id="halo" cx="660" cy="200" r="380" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#6f84ff" stop-opacity=".13"/>
+    <stop offset="1" stop-color="#6f84ff" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2d3a74"/>
+    <stop offset="1" stop-color="#1a2142"/>
+  </linearGradient>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="135%">
+    <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity=".5"/>
+  </filter>
+  <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M1 1L8 5L1 9" fill="none" stroke="#8a93ad" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <clipPath id="clipOrig"><rect class="a lin reveal" x="126" y="370" width="808" height="64"/></clipPath>
+  <clipPath id="clipZoomIn"><rect x="380" y="200" width="460" height="120"/></clipPath>
+  <clipPath id="clipZoomOut"><rect x="840" y="200" width="120" height="120"/></clipPath>
+  <clipPath id="clipLaneIn"><rect x="700" y="462" width="206" height="60"/></clipPath>
+  <clipPath id="clipLaneOut"><rect x="906" y="462" width="60" height="60"/></clipPath>
+  <path id="sine" d="M-7 0C-4.7-7-2.3-7 0 0S4.7 7 7 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <path id="tick" d="M-3.6 0.2L-1.1 2.7L3.8-2.4" fill="none" stroke="#3ecf8e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g id="screen">
+    <rect width="236" height="134" rx="12" fill="url(#scr)" stroke="#3a4777"/>
+    <rect x="14" y="14" width="208" height="98" rx="6" fill="#fff" fill-opacity=".05"/>
+    <rect x="14" y="14" width="44" height="98" rx="6" fill="#fff" fill-opacity=".05"/>
+    <rect x="22" y="26" width="28" height="5" rx="2.5" fill="#fff" fill-opacity=".22"/>
+    <rect x="22" y="38" width="22" height="5" rx="2.5" fill="#fff" fill-opacity=".12"/>
+    <rect x="22" y="50" width="26" height="5" rx="2.5" fill="#fff" fill-opacity=".12"/>
+    <rect x="70" y="26" width="96" height="7" rx="3.5" fill="#fff" fill-opacity=".26"/>
+    <rect x="70" y="42" width="138" height="5" rx="2.5" fill="#fff" fill-opacity=".12"/>
+    <rect x="70" y="54" width="120" height="5" rx="2.5" fill="#fff" fill-opacity=".12"/>
+    <rect x="70" y="80" width="58" height="18" rx="5" fill="#7d8dff" fill-opacity=".55"/>
+    <rect x="134" y="80" width="46" height="18" rx="5" fill="#fff" fill-opacity=".1"/>
+    <rect x="12" y="122" width="212" height="3" rx="1.5" fill="#fff" fill-opacity=".14"/>
+  </g>
+  <g id="pointer">
+    <path d="M0 0V17L4.5 13L7.6 20L10.6 18.7L7.6 12H13Z" fill="#fff" stroke="#111827" stroke-width="1.3" stroke-linejoin="round"/>
+  </g>
+</defs>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #e9ecf6; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+  .muted { fill: #8a93ad; }
+  .faint { fill: #5f6884; }
+  .ink { fill: #171b29; }
+  .ink-muted { fill: #5d667c; }
+  .b { font-weight: 650; }
+  .orig { fill: none; stroke: #f2a65a; stroke-width: 2.4; stroke-linecap: round; }
+  .new { fill: none; stroke: #8d9bff; stroke-width: 2.4; stroke-linecap: round; }
+  .over { stroke: #ff6b6b; }
+  .zoom { stroke-width: 4; }
+
+  .a { animation-duration: 20s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; animation-fill-mode: both; }
+  .lin { animation-timing-function: linear; }
+  .fb { transform-box: fill-box; transform-origin: center; }
+
+  .loop { animation-name: loop; }
+  @keyframes loop { 0% { opacity: 0 } 1.5%, 97% { opacity: 1 } 100% { opacity: 0 } }
+
+  .st1 { animation-name: st1; } .st2 { animation-name: st2; } .st3 { animation-name: st3; } .st4 { animation-name: st4; } .st5 { animation-name: st5; }
+  @keyframes st1 { 0%, 19.5% { opacity: 1 } 20.5%, 100% { opacity: .5 } }
+  @keyframes st2 { 0%, 19.5% { opacity: .38 } 20.5%, 39.5% { opacity: 1 } 40.5%, 100% { opacity: .5 } }
+  @keyframes st3 { 0%, 39.5% { opacity: .38 } 40.5%, 61.5% { opacity: 1 } 62.5%, 100% { opacity: .5 } }
+  @keyframes st4 { 0%, 61.5% { opacity: .38 } 62.5%, 82.5% { opacity: 1 } 83.5%, 100% { opacity: .5 } }
+  @keyframes st5 { 0%, 82.5% { opacity: .38 } 83.5%, 100% { opacity: 1 } }
+
+  .d2 { animation-name: d2; } .d3 { animation-name: d3; } .d4 { animation-name: d4; } .d5 { animation-name: d5; }
+  @keyframes d2 { 0%, 19.5% { opacity: 0 } 20.5%, 100% { opacity: 1 } }
+  @keyframes d3 { 0%, 39.5% { opacity: 0 } 40.5%, 100% { opacity: 1 } }
+  @keyframes d4 { 0%, 61.5% { opacity: 0 } 62.5%, 100% { opacity: 1 } }
+  @keyframes d5 { 0%, 82.5% { opacity: 0 } 83.5%, 100% { opacity: 1 } }
+
+  .k1, .k2, .k3, .k4 { transform-box: fill-box; transform-origin: top; }
+  .k1 { animation-name: k1; } .k2 { animation-name: k2; } .k3 { animation-name: k3; } .k4 { animation-name: k4; }
+  @keyframes k1 { 0%, 18.5% { transform: scaleY(0) } 20.5%, 100% { transform: scaleY(1) } }
+  @keyframes k2 { 0%, 38.5% { transform: scaleY(0) } 40.5%, 100% { transform: scaleY(1) } }
+  @keyframes k3 { 0%, 60.5% { transform: scaleY(0) } 62.5%, 100% { transform: scaleY(1) } }
+  @keyframes k4 { 0%, 81.5% { transform: scaleY(0) } 83.5%, 100% { transform: scaleY(1) } }
+
+  .ring { animation-name: ring; }
+  @keyframes ring {
+    0%, 19.5% { transform: translateY(0) }
+    20.5%, 39.5% { transform: translateY(52px) }
+    40.5%, 61.5% { transform: translateY(104px) }
+    62.5%, 82.5% { transform: translateY(156px) }
+    83.5%, 100% { transform: translateY(208px) }
+  }
+  .pulse { animation: pulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes pulse { 0% { opacity: .7; transform: scale(1) } 100% { opacity: 0; transform: scale(1.5) } }
+  .blink { animation: blink 1.2s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .25 } }
+  .dash { stroke-dasharray: 4 6; animation: dash .7s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -10 } }
+
+  .sc1 { animation-name: sc1; } .sc2 { animation-name: sc2; } .sc3 { animation-name: sc3; } .sc4 { animation-name: sc4; } .sc5 { animation-name: sc5; }
+  @keyframes sc1 { 0%, 19% { opacity: 1 } 20%, 100% { opacity: 0 } }
+  @keyframes sc2 { 0%, 20% { opacity: 0 } 21%, 39% { opacity: 1 } 40%, 100% { opacity: 0 } }
+  @keyframes sc3 { 0%, 40% { opacity: 0 } 41%, 61.5% { opacity: 1 } 62.5%, 100% { opacity: 0 } }
+  @keyframes sc4 { 0%, 62.5% { opacity: 0 } 63.5%, 82.5% { opacity: 1 } 83.5%, 100% { opacity: 0 } }
+  @keyframes sc5 { 0%, 83.5% { opacity: 0 } 84.5%, 100% { opacity: 1 } }
+
+  .vin { animation-name: vin; } .ain { animation-name: ain; } .flow { animation-name: flow; }
+  @keyframes vin { 0%, 1.5% { opacity: 0; transform: translateY(12px) } 4%, 100% { opacity: 1; transform: translateY(0) } }
+  @keyframes ain { 0%, 3% { opacity: 0; transform: translateY(12px) } 5.5%, 100% { opacity: 1; transform: translateY(0) } }
+  @keyframes flow { 0%, 6% { opacity: 0 } 8%, 100% { opacity: 1 } }
+  .reveal { animation-name: reveal; transform-origin: 126px 0; }
+  @keyframes reveal { 0%, 7.5% { transform: scaleX(0) } 17.5%, 100% { transform: scaleX(1) } }
+  .rhead { animation-name: rhead; }
+  @keyframes rhead { 0%, 7.5% { opacity: 0; transform: translateX(0) } 8%, 17% { opacity: 1 } 17.5%, 100% { opacity: 0; transform: translateX(800px) } }
+
+  .scan { animation-name: scan; }
+  @keyframes scan { 0%, 22.5% { opacity: 0; transform: translateX(0) } 23% { opacity: 1; transform: translateX(0) } 38% { opacity: 1; transform: translateX(800px) } 38.8%, 100% { opacity: 0; transform: translateX(800px) } }
+  .l1 { animation-name: l1; } .l2 { animation-name: l2; } .l3 { animation-name: l3; } .l4 { animation-name: l4; }
+  @keyframes l1 { 0%, 26% { opacity: 0; transform: translateY(6px) } 27.5%, 100% { opacity: 1; transform: translateY(0) } }
+  @keyframes l2 { 0%, 30% { opacity: 0; transform: translateY(6px) } 31.5%, 100% { opacity: 1; transform: translateY(0) } }
+  @keyframes l3 { 0%, 33.8% { opacity: 0; transform: translateY(6px) } 35.3%, 100% { opacity: 1; transform: translateY(0) } }
+  @keyframes l4 { 0%, 37.4% { opacity: 0; transform: translateY(6px) } 38.9%, 100% { opacity: 1; transform: translateY(0) } }
+
+  .cur { animation-name: cur; }
+  @keyframes cur {
+    0%, 42% { opacity: 0; transform: translate(880px, 312px) }
+    43.5% { opacity: 1; transform: translate(880px, 312px) }
+    46%, 48.5% { transform: translate(566px, 268px) }
+    51.5%, 54% { transform: translate(546px, 302px) }
+    57% { transform: translate(884px, 134px) }
+    59.5% { opacity: 1; transform: translate(884px, 134px) }
+    61%, 100% { opacity: 0; transform: translate(884px, 134px) }
+  }
+  .rip1 { animation-name: rip1; } .rip2 { animation-name: rip2; } .rip3 { animation-name: rip3; }
+  @keyframes rip1 { 0%, 46.6% { opacity: 0; transform: scale(.3) } 47% { opacity: .9; transform: scale(.3) } 48.5%, 100% { opacity: 0; transform: scale(1.6) } }
+  @keyframes rip2 { 0%, 52.1% { opacity: 0; transform: scale(.3) } 52.5% { opacity: .9; transform: scale(.3) } 54%, 100% { opacity: 0; transform: scale(1.6) } }
+  @keyframes rip3 { 0%, 57.9% { opacity: 0; transform: scale(.3) } 58.3% { opacity: .9; transform: scale(.3) } 59.8%, 100% { opacity: 0; transform: scale(1.6) } }
+  .sel3 { animation-name: sel3; } .old3 { animation-name: old3; } .new3 { animation-name: new3; } .fl3 { animation-name: fl3; }
+  @keyframes sel3 { 0%, 46.5% { opacity: 0 } 47%, 48.2% { opacity: 1 } 48.6%, 100% { opacity: 0 } }
+  @keyframes old3 { 0%, 48.2% { opacity: 1 } 48.6%, 100% { opacity: 0 } }
+  @keyframes new3 { 0%, 48.6% { opacity: 0 } 49.3%, 100% { opacity: 1 } }
+  @keyframes fl3 { 0%, 48.6% { opacity: 0 } 49.3% { opacity: 1 } 52.5%, 100% { opacity: 0 } }
+  .sel4 { animation-name: sel4; } .old4 { animation-name: old4; } .new4 { animation-name: new4; } .fl4 { animation-name: fl4; }
+  @keyframes sel4 { 0%, 52% { opacity: 0 } 52.5%, 53.7% { opacity: 1 } 54.1%, 100% { opacity: 0 } }
+  @keyframes old4 { 0%, 53.7% { opacity: 1 } 54.1%, 100% { opacity: 0 } }
+  @keyframes new4 { 0%, 54.1% { opacity: 0 } 54.8%, 100% { opacity: 1 } }
+  @keyframes fl4 { 0%, 54.1% { opacity: 0 } 54.8% { opacity: 1 } 58%, 100% { opacity: 0 } }
+  .saved { animation-name: saved; } .saving { animation-name: saving; }
+  @keyframes saved { 0%, 48.6% { opacity: 1 } 49%, 51.5% { opacity: 0 } 52%, 54.1% { opacity: 1 } 54.5%, 57% { opacity: 0 } 57.5%, 100% { opacity: 1 } }
+  @keyframes saving { 0%, 48.6% { opacity: 0 } 49%, 51.5% { opacity: 1 } 52%, 54.1% { opacity: 0 } 54.5%, 57% { opacity: 1 } 57.5%, 100% { opacity: 0 } }
+  .press { animation-name: press; }
+  @keyframes press { 0%, 58% { transform: scale(1) } 58.4% { transform: scale(.93) } 59%, 100% { transform: scale(1) } }
+  .rtxt { animation-name: rtxt; } .rtxt2 { animation-name: rtxt2; }
+  @keyframes rtxt { 0%, 58.6% { opacity: 1 } 59%, 100% { opacity: 0 } }
+  @keyframes rtxt2 { 0%, 58.6% { opacity: 0 } 59%, 100% { opacity: 1 } }
+
+  .kp { animation-name: kp; }
+  @keyframes kp { 0%, 64% { opacity: 0; transform: scale(1) } 65% { opacity: .9; transform: scale(1) } 68.5%, 100% { opacity: 0; transform: scale(1.3) } }
+  .spk { animation-name: spk; }
+  @keyframes spk { 0%, 68.5% { opacity: 0 } 70%, 100% { opacity: 1 } }
+  .zin { animation-name: zin; }
+  @keyframes zin { 0%, 69.5% { opacity: 0; transform: translateY(8px) } 71.5%, 100% { opacity: 1; transform: translateY(0) } }
+  .sqz { animation-name: sqz; }
+  .sqz.zoomed { transform-origin: 440px 262px; }
+  .sqz.lane { transform-origin: 754px 492px; }
+  @keyframes sqz { 0%, 75% { transform: scaleX(1) } 78%, 100% { transform: scaleX(.8455) } }
+  .overl { animation-name: overl; }
+  @keyframes overl { 0%, 71.5% { opacity: 0 } 72.5%, 75% { opacity: 1 } 76%, 100% { opacity: 0 } }
+  .badge { animation-name: badge; }
+  @keyframes badge { 0%, 78% { opacity: 0; transform: translateY(6px) } 79.5%, 100% { opacity: 1; transform: translateY(0) } }
+  .slot { animation-name: slot; }
+  @keyframes slot { 0%, 70% { opacity: 0 } 71%, 80% { opacity: 1 } 82%, 100% { opacity: 0 } }
+  .n1 { animation-name: n1; } .n2 { animation-name: n2; } .n3 { animation-name: n3; } .n4 { animation-name: n4; }
+  @keyframes n1 { 0%, 64% { opacity: 0; transform: translateY(-16px) } 66%, 100% { opacity: 1; transform: translateY(0) } }
+  @keyframes n2 { 0%, 66% { opacity: 0; transform: translateY(-16px) } 68%, 100% { opacity: 1; transform: translateY(0) } }
+  @keyframes n3 { 0%, 68% { opacity: 0; transform: translateY(-16px) } 70%, 100% { opacity: 1; transform: translateY(0) } }
+  @keyframes n4 { 0%, 70.5% { opacity: 0; transform: translateY(-16px) } 72.5%, 100% { opacity: 1; transform: translateY(0) } }
+  .g1 { animation-name: g1; } .g2 { animation-name: g2; } .g3 { animation-name: g3; } .g4 { animation-name: g4; }
+  @keyframes g1 { 0%, 64.8% { opacity: 0 } 66% { opacity: 1 } 70%, 100% { opacity: .4 } }
+  @keyframes g2 { 0%, 66.8% { opacity: 0 } 68% { opacity: 1 } 72%, 100% { opacity: .4 } }
+  @keyframes g3 { 0%, 68.8% { opacity: 0 } 70% { opacity: 1 } 74%, 100% { opacity: .4 } }
+  @keyframes g4 { 0%, 71.3% { opacity: 0 } 72.5%, 78% { opacity: 1 } 81%, 100% { opacity: .4 } }
+
+  .prog { animation-name: prog; transform-origin: 412px 0; }
+  @keyframes prog { 0%, 85% { transform: scaleX(0) } 96.5%, 100% { transform: scaleX(1) } }
+  .play { animation-name: play; }
+  @keyframes play { 0%, 84.5% { opacity: 0; transform: translateX(0) } 85% { opacity: 1; transform: translateX(0) } 96.5% { opacity: 1; transform: translateX(800px) } 97%, 100% { opacity: 0; transform: translateX(800px) } }
+  .c1 { animation-name: c1; } .c2 { animation-name: c2; } .c3 { animation-name: c3; } .c4 { animation-name: c4; }
+  @keyframes c1 { 0%, 85% { opacity: 0; transform: translateX(-8px) } 86.5%, 100% { opacity: 1; transform: translateX(0) } }
+  @keyframes c2 { 0%, 86.5% { opacity: 0; transform: translateX(-8px) } 88%, 100% { opacity: 1; transform: translateX(0) } }
+  @keyframes c3 { 0%, 88% { opacity: 0; transform: translateX(-8px) } 89.5%, 100% { opacity: 1; transform: translateX(0) } }
+  @keyframes c4 { 0%, 89.5% { opacity: 0; transform: translateX(-8px) } 91%, 100% { opacity: 1; transform: translateX(0) } }
+  .odim { animation-name: odim; }
+  @keyframes odim { 0%, 83.5% { opacity: 1 } 85%, 100% { opacity: .25 } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .a { animation-delay: -16.2s; animation-play-state: paused; }
+    .pulse, .blink, .dash { animation: none; }
+  }
+</style>
+
+<rect width="1000" height="560" rx="22" fill="url(#bg)"/>
+<rect width="1000" height="560" rx="22" fill="url(#halo)"/>
+
+<g transform="translate(36 24)">
+  <rect width="28" height="28" rx="8" fill="#2c3870"/>
+  <use href="#sine" x="14" y="14"/>
+</g>
+<text x="74" y="44" font-size="17" class="b">Voiceover</text>
+<text x="160" y="44" font-size="14" class="muted">how it works</text>
+
+<g>
+  <line x1="48" y1="119" x2="48" y2="141" stroke="#2a3452" stroke-width="2"/>
+  <line x1="48" y1="171" x2="48" y2="193" stroke="#2a3452" stroke-width="2"/>
+  <line x1="48" y1="223" x2="48" y2="245" stroke="#2a3452" stroke-width="2"/>
+  <line x1="48" y1="275" x2="48" y2="297" stroke="#2a3452" stroke-width="2"/>
+  <line class="a k1" x1="48" y1="119" x2="48" y2="141" stroke="#6f84ff" stroke-width="2"/>
+  <line class="a k2" x1="48" y1="171" x2="48" y2="193" stroke="#6f84ff" stroke-width="2"/>
+  <line class="a k3" x1="48" y1="223" x2="48" y2="245" stroke="#6f84ff" stroke-width="2"/>
+  <line class="a k4" x1="48" y1="275" x2="48" y2="297" stroke="#6f84ff" stroke-width="2"/>
+
+  <g class="a st1">
+    <circle cx="48" cy="104" r="11" fill="#6f84ff"/>
+    <text x="48" y="108.2" font-size="12" class="b" text-anchor="middle">1</text>
+    <text x="70" y="103" font-size="14.5" class="b">Video or audio in</text>
+    <text x="70" y="120" font-size="11.5" class="muted">MP4 · MOV · MKV · WebM · WAV · MP3 · M4A</text>
+  </g>
+  <g class="a st2">
+    <circle cx="48" cy="156" r="11" fill="#1a2238" stroke="#3a4777"/>
+    <circle class="a d2" cx="48" cy="156" r="11" fill="#6f84ff"/>
+    <text x="48" y="160.2" font-size="12" class="b" text-anchor="middle">2</text>
+    <text x="70" y="155" font-size="14.5" class="b">Transcribe</text>
+    <text x="70" y="172" font-size="11.5" class="muted">Whisper splits speech into timed phrases</text>
+  </g>
+  <g class="a st3">
+    <circle cx="48" cy="208" r="11" fill="#1a2238" stroke="#3a4777"/>
+    <circle class="a d3" cx="48" cy="208" r="11" fill="#6f84ff"/>
+    <text x="48" y="212.2" font-size="12" class="b" text-anchor="middle">3</text>
+    <text x="70" y="207" font-size="14.5" class="b">Correct in the browser</text>
+    <text x="70" y="224" font-size="11.5" class="muted">Fix misheard words, rewrite lines</text>
+  </g>
+  <g class="a st4">
+    <circle cx="48" cy="260" r="11" fill="#1a2238" stroke="#3a4777"/>
+    <circle class="a d4" cx="48" cy="260" r="11" fill="#6f84ff"/>
+    <text x="48" y="264.2" font-size="12" class="b" text-anchor="middle">4</text>
+    <text x="70" y="259" font-size="14.5" class="b">Regenerate the voice</text>
+    <text x="70" y="276" font-size="11.5" class="muted">Kokoro reads each line, fitted to its slot</text>
+  </g>
+  <g class="a st5">
+    <circle cx="48" cy="312" r="11" fill="#1a2238" stroke="#3a4777"/>
+    <circle class="a d5" cx="48" cy="312" r="11" fill="#6f84ff"/>
+    <text x="48" y="316.2" font-size="12" class="b" text-anchor="middle">5</text>
+    <text x="70" y="311" font-size="14.5" class="b">Get the new voiceover</text>
+    <text x="70" y="328" font-size="11.5" class="muted">Same timing, picture and subtitles kept</text>
+  </g>
+</g>
+
+<rect x="24" y="342" width="952" height="194" rx="14" fill="#0e1527" stroke="#1f2842"/>
+<g class="mono" font-size="10">
+  <g stroke="#3a4462" stroke-width="1">
+    <path d="M130 364V371M210 366V371M290 364V371M370 366V371M450 364V371M530 366V371M610 364V371M690 366V371M770 364V371M850 366V371M930 364V371"/>
+  </g>
+  <text x="130" y="360" text-anchor="middle" class="faint mono">0s</text>
+  <text x="290" y="360" text-anchor="middle" class="faint mono">2s</text>
+  <text x="450" y="360" text-anchor="middle" class="faint mono">4s</text>
+  <text x="610" y="360" text-anchor="middle" class="faint mono">6s</text>
+  <text x="770" y="360" text-anchor="middle" class="faint mono">8s</text>
+  <text x="930" y="360" text-anchor="middle" class="faint mono">10s</text>
+</g>
+<rect x="126" y="380" width="808" height="44" rx="8" fill="#131b31"/>
+<rect x="126" y="432" width="808" height="28" rx="7" fill="#131b31"/>
+<rect x="126" y="470" width="808" height="44" rx="8" fill="#131b31"/>
+<line x1="132" y1="402" x2="928" y2="402" stroke="#27304b"/>
+<line x1="132" y1="492" x2="928" y2="492" stroke="#27304b"/>
+<circle cx="38" cy="402" r="3.5" fill="#f2a65a"/>
+<text x="47" y="406.2" font-size="12" class="b muted">Original</text>
+<circle cx="38" cy="446" r="3.5" fill="#c7cde0"/>
+<text x="47" y="450.2" font-size="12" class="b muted">Transcript</text>
+<circle cx="38" cy="492" r="3.5" fill="#8d9bff"/>
+<text x="47" y="496.2" font-size="12" class="b muted">New voice</text>
+
+<g class="a loop">
+  <g class="a ring">
+    <circle cx="48" cy="104" r="15" fill="none" stroke="#6f84ff" stroke-opacity=".55" stroke-width="1.5"/>
+    <circle class="pulse" cx="48" cy="104" r="15" fill="none" stroke="#6f84ff" stroke-width="1.5"/>
+  </g>
+
+  <!-- timeline: original audio -->
+  <g class="a odim">
+    <path clip-path="url(#clipOrig)" class="orig" d="M156.0 398.9V405.1M160.0 390.9V413.1M164.0 397.3V406.7M168.0 400.8V403.2M172.0 400.8V403.2M176.0 399.2V404.8M180.0 391.1V412.9M184.0 386.9V417.1M188.0 391.8V412.2M192.0 392.2V411.8M196.0 394.6V409.4M200.0 399.1V404.9M204.0 398.0V406.0M208.0 394.3V409.7M212.0 393.8V410.2M216.0 396.2V407.8M220.0 393.7V410.3M224.0 393.5V410.5M228.0 396.0V408.0M232.0 392.4V411.6M236.0 391.6V412.4M240.0 398.1V405.9M244.0 393.5V410.5M248.0 387.7V416.3M252.0 393.4V410.6M256.0 398.8V405.2M260.0 397.5V406.5M264.0 390.0V414.0M268.0 392.5V411.5M272.0 394.4V409.6M276.0 392.6V411.4M280.0 395.0V409.0M284.0 400.7V403.3M288.0 400.8V403.2M292.0 400.8V403.2M356.0 399.6V404.4M360.0 391.5V412.5M364.0 396.8V407.2M368.0 398.0V406.0M372.0 392.9V411.1M376.0 388.5V415.5M380.0 389.3V414.7M384.0 388.5V415.5M388.0 389.7V414.3M392.0 392.3V411.7M396.0 395.2V408.8M400.0 398.8V405.2M404.0 400.8V403.2M408.0 400.8V403.2M412.0 400.0V404.0M416.0 394.5V409.5M420.0 388.9V415.1M424.0 393.7V410.3M428.0 399.0V405.0M432.0 400.8V403.2M436.0 397.0V407.0M440.0 389.8V414.2M444.0 396.2V407.8M448.0 395.2V408.8M452.0 394.1V409.9M456.0 396.6V407.4M460.0 390.3V413.7M464.0 391.9V412.1M468.0 396.8V407.2M472.0 392.2V411.8M476.0 393.0V411.0M480.0 397.8V406.2M484.0 397.8V406.2M488.0 390.6V413.4M492.0 389.8V414.2M496.0 394.4V409.6M500.0 393.3V410.7M504.0 395.7V408.3M508.0 400.8V403.2M564.0 398.8V405.2M568.0 393.1V410.9M572.0 397.7V406.3M576.0 400.8V403.2M580.0 400.8V403.2M584.0 395.6V408.4M588.0 391.5V412.5M592.0 398.3V405.7M596.0 396.6V407.4M600.0 391.8V412.2M604.0 390.7V413.3M608.0 399.1V404.9M612.0 400.8V403.2M616.0 399.9V404.1M620.0 395.7V408.3M624.0 390.9V413.1M628.0 391.1V412.9M632.0 393.3V410.7M636.0 393.4V410.6M640.0 395.8V408.2M644.0 389.3V414.7M648.0 394.2V409.8M652.0 391.2V412.8M656.0 392.7V411.3M660.0 400.0V404.0M664.0 399.3V404.7M668.0 393.1V410.9M672.0 393.8V410.2M676.0 393.1V410.9M680.0 389.3V414.7M684.0 397.7V406.3M688.0 400.8V403.2M692.0 400.8V403.2M696.0 396.3V407.7M700.0 392.7V411.3M756.0 399.2V404.8M760.0 391.9V412.1M764.0 396.6V407.4M768.0 398.1V405.9M772.0 392.5V411.5M776.0 395.4V408.6M780.0 391.7V412.3M784.0 392.1V411.9M788.0 399.8V404.2M792.0 400.8V403.2M796.0 399.4V404.6M800.0 393.8V410.2M804.0 392.9V411.1M808.0 396.6V407.4M812.0 400.0V404.0M816.0 400.4V403.6M820.0 396.6V407.4M824.0 392.4V411.6M828.0 395.0V409.0M832.0 397.1V406.9M836.0 390.5V413.5M840.0 388.3V415.7M844.0 393.7V410.3M848.0 397.1V406.9M852.0 392.7V411.3M856.0 392.9V411.1M860.0 394.6V409.4M864.0 393.1V410.9M868.0 390.1V413.9M872.0 395.7V408.3M876.0 394.8V409.2M880.0 394.0V410.0M884.0 398.6V405.4M888.0 395.0V409.0M892.0 393.1V410.9"/>
+  </g>
+  <g class="a lin rhead">
+    <line x1="130" y1="378" x2="130" y2="426" stroke="#f2a65a" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- timeline: alignment guides -->
+  <g stroke="#8d9bff" stroke-width="1.2" stroke-dasharray="3 4">
+    <line class="a g1" x1="154" y1="376" x2="154" y2="518"/>
+    <line class="a g2" x1="354" y1="376" x2="354" y2="518"/>
+    <line class="a g3" x1="562" y1="376" x2="562" y2="518"/>
+    <line class="a g4" x1="754" y1="376" x2="754" y2="518"/>
+  </g>
+
+  <!-- timeline: transcript phrases -->
+  <g font-size="11.5">
+    <g class="a l1">
+      <rect x="154" y="434" width="152" height="24" rx="6" fill="#1e2743" stroke="#3a4777"/>
+      <text x="162" y="450">Welcome back.</text>
+    </g>
+    <g class="a l2">
+      <rect x="354" y="434" width="168" height="24" rx="6" fill="#1e2743" stroke="#3a4777"/>
+      <text x="362" y="450">Open the settings panel</text>
+    </g>
+    <g class="a l3">
+      <rect x="562" y="434" width="152" height="24" rx="6" fill="#1e2743" stroke="#3a4777"/>
+      <rect class="a fl3" x="562" y="434" width="152" height="24" rx="6" fill="#3ecf8e" fill-opacity=".14" stroke="#3ecf8e" stroke-width="1.5"/>
+      <text x="570" y="450" textLength="72.9" lengthAdjust="spacing">and click clear</text>
+      <text class="a old3" x="646.1" y="450" textLength="27.5" lengthAdjust="spacing">cash.</text>
+      <text class="a new3" x="646.1" y="450" textLength="33.9" lengthAdjust="spacing">cache.</text>
+    </g>
+    <g class="a l4">
+      <rect x="754" y="434" width="152" height="24" rx="6" fill="#1e2743" stroke="#3a4777"/>
+      <rect class="a fl4" x="754" y="434" width="152" height="24" rx="6" fill="#3ecf8e" fill-opacity=".14" stroke="#3ecf8e" stroke-width="1.5"/>
+      <text x="762" y="450" textLength="62" lengthAdjust="spacing">Then restart</text>
+      <text class="a old4" x="827.2" y="450" textLength="9" lengthAdjust="spacing">it.</text>
+      <text class="a new4" x="827.2" y="450" textLength="41.6" lengthAdjust="spacing">the app.</text>
+    </g>
+  </g>
+
+  <!-- timeline: regenerated voice -->
+  <rect class="a slot" x="754" y="474" width="152" height="36" rx="6" fill="none" stroke="#8a93ad" stroke-dasharray="3 3"/>
+  <path class="a n1 new" d="M156.0 489.4V494.6M160.0 479.9V504.1M164.0 484.8V499.2M168.0 482.9V501.1M172.0 484.8V499.2M176.0 481.6V502.4M180.0 479.3V504.7M184.0 485.3V498.7M188.0 490.3V493.7M192.0 486.9V497.1M196.0 482.7V501.3M200.0 481.7V502.3M204.0 481.8V502.2M208.0 481.3V502.7M212.0 487.4V496.6M216.0 488.6V495.4M220.0 478.7V505.3M224.0 481.3V502.7M228.0 479.7V504.3M232.0 481.4V502.6M236.0 481.8V502.2M240.0 482.3V501.7M244.0 478.3V505.7M248.0 477.9V506.1M252.0 478.7V505.3M256.0 485.2V498.8M260.0 488.5V495.5M264.0 486.5V497.5M268.0 483.5V500.5M272.0 484.6V499.4M276.0 483.7V500.3M280.0 482.8V501.2M284.0 489.1V494.9"/>
+  <path class="a n2 new" d="M356.0 490.4V493.6M360.0 485.5V498.5M364.0 489.4V494.6M368.0 484.4V499.6M372.0 482.9V501.1M376.0 485.2V498.8M380.0 483.0V501.0M384.0 485.3V498.7M388.0 489.5V494.5M392.0 490.8V493.2M396.0 490.8V493.2M400.0 486.2V497.8M404.0 479.8V504.2M408.0 485.6V498.4M412.0 490.8V493.2M416.0 490.8V493.2M420.0 489.3V494.7M424.0 482.4V501.6M428.0 476.6V507.4M432.0 480.6V503.4M436.0 482.8V501.2M440.0 482.6V501.4M444.0 488.9V495.1M448.0 489.5V494.5M452.0 485.3V498.7M456.0 481.9V502.1M460.0 480.9V503.1M464.0 485.4V498.6M468.0 486.0V498.0M472.0 482.0V502.0M476.0 486.1V497.9M480.0 489.5V494.5M484.0 490.8V493.2M488.0 490.8V493.2M492.0 489.6V494.4M496.0 482.7V501.3M500.0 483.2V500.8"/>
+  <path class="a n3 new" d="M564.0 490.1V493.9M568.0 485.0V499.0M572.0 485.6V498.4M576.0 482.3V501.7M580.0 478.9V505.1M584.0 477.9V506.1M588.0 476.2V507.8M592.0 486.3V497.7M596.0 490.4V493.6M600.0 486.7V497.3M604.0 483.2V500.8M608.0 489.9V494.1M612.0 490.8V493.2M616.0 489.2V494.8M620.0 482.2V501.8M624.0 479.0V505.0M628.0 484.7V499.3M632.0 488.7V495.3M636.0 484.3V499.7M640.0 484.9V499.1M644.0 486.1V497.9M648.0 482.6V501.4M652.0 488.1V495.9M656.0 490.8V493.2M660.0 485.9V498.1M664.0 481.8V502.2M668.0 485.9V498.1M672.0 485.1V498.9M676.0 482.1V501.9M680.0 485.8V498.2M684.0 483.8V500.2M688.0 484.1V499.9"/>
+  <g class="a n4">
+    <g clip-path="url(#clipLaneIn)">
+      <path class="a sqz lane new" d="M756.0 489.5V494.5M760.0 480.6V503.4M764.0 486.1V497.9M768.0 485.1V498.9M772.0 479.6V504.4M776.0 480.4V503.6M780.0 487.6V496.4M784.0 490.8V493.2M788.0 490.8V493.2M792.0 490.2V493.8M796.0 484.2V499.8M800.0 478.6V505.4M804.0 485.4V498.6M808.0 487.2V496.8M812.0 483.4V500.6M816.0 482.3V501.7M820.0 483.9V500.1M824.0 484.4V499.6M828.0 481.8V502.2M832.0 482.9V501.1M836.0 478.9V505.1M840.0 481.2V502.8M844.0 487.2V496.8M848.0 485.2V498.8M852.0 480.4V503.6M856.0 483.4V500.6M860.0 489.7V494.3M864.0 490.8V493.2M868.0 490.8V493.2M872.0 484.4V499.6M876.0 481.6V502.4M880.0 489.2V494.8M884.0 489.7V494.3M888.0 484.6V499.4M892.0 484.7V499.3M896.0 485.3V498.7M900.0 483.7V500.3M904.0 485.1V498.9M908.0 485.8V498.2M912.0 482.9V501.1M916.0 481.9V502.1M920.0 477.8V506.2M924.0 485.5V498.5"/>
+    </g>
+    <g clip-path="url(#clipLaneOut)">
+      <path class="a sqz lane new over" d="M756.0 489.5V494.5M760.0 480.6V503.4M764.0 486.1V497.9M768.0 485.1V498.9M772.0 479.6V504.4M776.0 480.4V503.6M780.0 487.6V496.4M784.0 490.8V493.2M788.0 490.8V493.2M792.0 490.2V493.8M796.0 484.2V499.8M800.0 478.6V505.4M804.0 485.4V498.6M808.0 487.2V496.8M812.0 483.4V500.6M816.0 482.3V501.7M820.0 483.9V500.1M824.0 484.4V499.6M828.0 481.8V502.2M832.0 482.9V501.1M836.0 478.9V505.1M840.0 481.2V502.8M844.0 487.2V496.8M848.0 485.2V498.8M852.0 480.4V503.6M856.0 483.4V500.6M860.0 489.7V494.3M864.0 490.8V493.2M868.0 490.8V493.2M872.0 484.4V499.6M876.0 481.6V502.4M880.0 489.2V494.8M884.0 489.7V494.3M888.0 484.6V499.4M892.0 484.7V499.3M896.0 485.3V498.7M900.0 483.7V500.3M904.0 485.1V498.9M908.0 485.8V498.2M912.0 482.9V501.1M916.0 481.9V502.1M920.0 477.8V506.2M924.0 485.5V498.5"/>
+    </g>
+  </g>
+
+  <!-- timeline: scanner and playhead -->
+  <g class="a lin scan">
+    <line x1="130" y1="376" x2="130" y2="518" stroke="#e9ecf6" stroke-opacity=".18" stroke-width="8"/>
+    <line x1="130" y1="376" x2="130" y2="518" stroke="#e9ecf6" stroke-width="1.5"/>
+    <path d="M124.5 372H135.5L130 378Z" fill="#e9ecf6"/>
+  </g>
+  <g class="a lin play">
+    <line x1="130" y1="376" x2="130" y2="518" stroke="#8d9bff" stroke-opacity=".25" stroke-width="8"/>
+    <line x1="130" y1="376" x2="130" y2="518" stroke="#b8c1ff" stroke-width="1.5"/>
+    <path d="M124.5 372H135.5L130 378Z" fill="#b8c1ff"/>
+  </g>
+
+  <!-- scene 1: input -->
+  <g class="a sc1">
+    <g class="a vin">
+      <use href="#screen" x="440" y="100"/>
+      <rect x="452" y="222" width="64" height="3" rx="1.5" fill="#f2a65a"/>
+      <circle cx="558" cy="162" r="21" fill="#0a0f1d" fill-opacity=".6" stroke="#fff" stroke-opacity=".35"/>
+      <path d="M552 151.5L568 162L552 172.5Z" fill="#fff"/>
+      <text x="440" y="256" font-size="13" class="b">Tutorial.mp4</text>
+      <text x="440" y="272" font-size="11" class="muted">screen recording with narration</text>
+    </g>
+    <text x="704" y="171" font-size="12" class="muted" text-anchor="middle">or</text>
+    <g class="a ain">
+      <rect x="730" y="100" width="150" height="134" rx="12" fill="#1a2240" stroke="#3a4777"/>
+      <path transform="translate(767.5 167)" fill="none" stroke="#f2a65a" stroke-width="3" stroke-linecap="round" d="M2.5 -6.8V6.8M7.5 -1.2V1.2M12.5 -4.9V4.9M17.5 -1.2V1.2M22.5 -2.0V2.0M27.5 -2.6V2.6M32.5 -5.9V5.9M37.5 -10.1V10.1M42.5 -1.2V1.2M47.5 -1.2V1.2M52.5 -7.8V7.8M57.5 -9.1V9.1M62.5 -8.9V8.9M67.5 -2.4V2.4M72.5 -8.2V8.2"/>
+      <text x="730" y="256" font-size="13" class="b">Narration.wav</text>
+      <text x="730" y="272" font-size="11" class="muted">or audio only</text>
+    </g>
+    <g class="a flow">
+      <line class="dash" x1="558" y1="284" x2="558" y2="334" stroke="#f2a65a" stroke-width="2"/>
+      <path d="M552 330L558 337L564 330" fill="none" stroke="#f2a65a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="572" y="314" font-size="11.5" class="muted">FFmpeg pulls out the first audio track</text>
+    </g>
+  </g>
+
+  <!-- scene 2: transcribe -->
+  <g class="a sc2">
+    <rect x="380" y="92" width="560" height="232" rx="12" fill="#0d1324" stroke="#27304b"/>
+    <circle class="blink" cx="400" cy="111" r="4" fill="#3ecf8e"/>
+    <text x="412" y="115.5" font-size="13" class="b">faster-whisper</text>
+    <text x="920" y="115.5" font-size="11" class="muted mono" text-anchor="end">small.en · word timestamps</text>
+    <line x1="380" y1="129" x2="940" y2="129" stroke="#27304b"/>
+    <g font-size="15">
+      <g class="a l1"><text x="402" y="163" font-size="12" class="muted mono">00:00.30</text><text x="490" y="163">Welcome back.</text></g>
+      <g class="a l2"><text x="402" y="197" font-size="12" class="muted mono">00:02.80</text><text x="490" y="197">Open the settings panel</text></g>
+      <g class="a l3"><text x="402" y="231" font-size="12" class="muted mono">00:05.40</text><text x="490" y="231">and click clear cash.</text></g>
+      <g class="a l4"><text x="402" y="265" font-size="12" class="muted mono">00:07.80</text><text x="490" y="265">Then restart it.</text></g>
+    </g>
+    <text x="402" y="305" font-size="11" class="faint">Phrases break at pauses; each start snaps to where the speech really begins.</text>
+  </g>
+
+  <!-- scene 3: review page -->
+  <g class="a sc3">
+    <g filter="url(#shadow)">
+      <rect x="372" y="88" width="576" height="238" rx="12" fill="#f4f5f8"/>
+    </g>
+    <path d="M372 114V100A12 12 0 0 1 384 88H936A12 12 0 0 1 948 100V114Z" fill="#e4e7ef"/>
+    <circle cx="388" cy="101" r="4" fill="#ff5f57"/>
+    <circle cx="401" cy="101" r="4" fill="#febc2e"/>
+    <circle cx="414" cy="101" r="4" fill="#28c840"/>
+    <rect x="432" y="93.5" width="260" height="15" rx="7.5" fill="#fff"/>
+    <text x="444" y="104.5" font-size="10" class="ink-muted mono">127.0.0.1 · review</text>
+    <rect x="372" y="114" width="576" height="34" fill="#fff"/>
+    <line x1="372" y1="148" x2="948" y2="148" stroke="#e2e5ed"/>
+    <rect x="384" y="121" width="20" height="20" rx="6" fill="#222c51"/>
+    <use href="#sine" transform="translate(394 131) scale(.62)"/>
+    <text x="411" y="135.5" font-size="12.5" class="b ink">Voiceover</text>
+    <g font-size="10.5">
+      <g class="a saved"><circle cx="752" cy="131.5" r="3" fill="#208063"/><text x="760" y="135" class="ink-muted">All edits saved</text></g>
+      <g class="a saving"><circle cx="752" cy="131.5" r="3" fill="#ae721f"/><text x="760" y="135" class="ink-muted">Saving…</text></g>
+    </g>
+    <g class="a press fb">
+      <rect x="842" y="120" width="94" height="22" rx="7" fill="#314fcb"/>
+      <text class="a rtxt b" x="889" y="135" font-size="11" text-anchor="middle" fill="#fff" style="fill:#fff">Render video</text>
+      <text class="a rtxt2 b" x="889" y="135" font-size="11" text-anchor="middle" style="fill:#fff">Rendering…</text>
+    </g>
+    <rect x="384" y="156" width="552" height="162" rx="9" fill="#fff" stroke="#e2e5ed"/>
+    <text x="396" y="172.5" font-size="11.5" class="b ink">Transcript</text>
+    <text x="924" y="172.5" font-size="10.5" class="ink-muted" text-anchor="end">4 phrases · 0:10</text>
+    <g stroke="#e2e5ed">
+      <line x1="384" y1="180" x2="936" y2="180"/>
+      <line x1="384" y1="214.5" x2="936" y2="214.5"/>
+      <line x1="384" y1="249" x2="936" y2="249"/>
+      <line x1="384" y1="283.5" x2="936" y2="283.5"/>
+    </g>
+    <g fill="#f5f6fc" stroke="#e0e4ef">
+      <rect x="396" y="188" width="58" height="18" rx="4"/>
+      <rect x="396" y="222.5" width="58" height="18" rx="4"/>
+      <rect x="396" y="257" width="58" height="18" rx="4"/>
+      <rect x="396" y="291.5" width="58" height="18" rx="4"/>
+    </g>
+    <g font-size="10" class="mono">
+      <text x="403" y="201" style="fill:#2f3c71">0:00.30</text>
+      <text x="403" y="235.5" style="fill:#2f3c71">0:02.80</text>
+      <text x="403" y="270" style="fill:#2f3c71">0:05.40</text>
+      <text x="403" y="304.5" style="fill:#2f3c71">0:07.80</text>
+    </g>
+    <g fill="#fff" stroke="#dde2ed">
+      <rect x="464" y="186" width="460" height="22" rx="5"/>
+      <rect x="464" y="220.5" width="460" height="22" rx="5"/>
+      <rect x="464" y="255" width="460" height="22" rx="5"/>
+      <rect x="464" y="289.5" width="460" height="22" rx="5"/>
+    </g>
+    <rect class="a fl3" x="464" y="255" width="460" height="22" rx="5" fill="#3ecf8e" fill-opacity=".1" stroke="#20a36b" stroke-width="1.5"/>
+    <rect class="a fl4" x="464" y="289.5" width="460" height="22" rx="5" fill="#3ecf8e" fill-opacity=".1" stroke="#20a36b" stroke-width="1.5"/>
+    <rect class="a sel3" x="551.5" y="259" width="32.5" height="15" rx="2" fill="#c9d4ff"/>
+    <rect class="a sel4" x="540" y="293.5" width="13.5" height="15" rx="2" fill="#c9d4ff"/>
+    <g font-size="12" class="ink">
+      <text x="474" y="201.5" class="ink">Welcome back.</text>
+      <text x="474" y="236" class="ink">Open the settings panel</text>
+      <text x="474" y="270.5" class="ink" textLength="76" lengthAdjust="spacing">and click clear</text>
+      <text x="553.3" y="270.5" class="a old3 ink" textLength="28.7" lengthAdjust="spacing">cash.</text>
+      <text x="553.3" y="270.5" class="a new3 ink" textLength="35.4" lengthAdjust="spacing">cache.</text>
+      <text x="474" y="305" class="ink" textLength="64.7" lengthAdjust="spacing">Then restart</text>
+      <text x="542" y="305" class="a old4 ink" textLength="9.3" lengthAdjust="spacing">it.</text>
+      <text x="542" y="305" class="a new4 ink" textLength="43.4" lengthAdjust="spacing">the app.</text>
+    </g>
+    <circle class="a rip1 fb" cx="566" cy="268" r="11" fill="none" stroke="#314fcb" stroke-width="2"/>
+    <circle class="a rip2 fb" cx="546" cy="302" r="11" fill="none" stroke="#314fcb" stroke-width="2"/>
+    <circle class="a rip3 fb" cx="884" cy="134" r="11" fill="none" stroke="#fff" stroke-width="2"/>
+    <g class="a cur"><use href="#pointer"/></g>
+  </g>
+
+  <!-- scene 4: regenerate -->
+  <g class="a sc4">
+    <rect x="380" y="100" width="198" height="34" rx="9" fill="#1e2743" stroke="#3a4777"/>
+    <text x="394" y="121.5" font-size="13">“Then restart the app.”</text>
+    <line x1="586" y1="117" x2="614" y2="117" stroke="#8a93ad" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <rect class="a kp fb" x="622" y="100" width="126" height="34" rx="17" fill="none" stroke="#8d9bff" stroke-width="2"/>
+    <rect x="622" y="100" width="126" height="34" rx="17" fill="#262d66" stroke="#8d9bff"/>
+    <text x="685" y="121.5" font-size="13" class="b" text-anchor="middle">Kokoro TTS</text>
+    <g class="a spk">
+      <line x1="756" y1="117" x2="784" y2="117" stroke="#8a93ad" stroke-width="1.6" marker-end="url(#arrow)"/>
+      <text x="794" y="121.5" font-size="12" class="mono">2.20 s of speech</text>
+    </g>
+    <g class="a zin">
+      <text x="640" y="198" font-size="11" class="muted mono" text-anchor="middle">slot from the transcript · 7.80 → 9.70 s</text>
+      <path d="M440 214V206H840V214" fill="none" stroke="#8a93ad" stroke-width="1.4"/>
+      <rect x="440" y="222" width="400" height="80" fill="#8d9bff" fill-opacity=".07"/>
+      <g stroke="#8a93ad" stroke-dasharray="3 4" stroke-width="1.2">
+        <line x1="440" y1="214" x2="440" y2="306"/>
+        <line x1="840" y1="214" x2="840" y2="306"/>
+      </g>
+      <g clip-path="url(#clipZoomIn)">
+        <path class="a sqz zoomed new zoom" d="M443.5 259.1V264.9M450.5 250.5V273.5M457.5 244.8V279.2M464.5 249.9V274.1M471.5 251.0V273.0M478.5 249.5V274.5M485.5 243.1V280.9M492.5 239.0V285.0M499.5 244.5V279.5M506.5 250.8V273.2M513.5 258.0V266.0M520.5 260.8V263.2M527.5 260.8V263.2M534.5 260.8V263.2M541.5 257.1V266.9M548.5 250.7V273.3M555.5 242.9V281.1M562.5 240.2V283.8M569.5 249.8V274.2M576.5 253.8V270.2M583.5 252.6V271.4M590.5 249.0V275.0M597.5 240.6V283.4M604.5 243.1V280.9M611.5 246.4V277.6M618.5 251.3V272.7M625.5 249.5V274.5M632.5 245.6V278.4M639.5 245.9V278.1M646.5 245.1V278.9M653.5 236.8V287.2M660.5 238.0V286.0M667.5 244.6V279.4M674.5 251.5V272.5M681.5 254.3V269.7M688.5 247.1V276.9M695.5 243.5V280.5M702.5 244.0V280.0M709.5 246.5V277.5M716.5 256.5V267.5M723.5 259.9V264.1M730.5 260.8V263.2M737.5 260.8V263.2M744.5 256.4V267.6M751.5 248.4V275.6M758.5 247.2V276.8M765.5 251.7V272.3M772.5 257.5V266.5M779.5 259.1V264.9M786.5 256.1V267.9M793.5 248.7V275.3M800.5 248.3V275.7M807.5 250.6V273.4M814.5 253.0V271.0M821.5 249.2V274.8M828.5 247.9V276.1M835.5 252.8V271.2M842.5 252.4V271.6M849.5 249.7V274.3M856.5 245.3V278.7M863.5 246.3V277.7M870.5 243.5V280.5M877.5 237.0V287.0M884.5 248.2V275.8M891.5 256.8V267.2M898.5 260.8V263.2"/>
+      </g>
+      <g clip-path="url(#clipZoomOut)">
+        <path class="a sqz zoomed new zoom over" d="M443.5 259.1V264.9M450.5 250.5V273.5M457.5 244.8V279.2M464.5 249.9V274.1M471.5 251.0V273.0M478.5 249.5V274.5M485.5 243.1V280.9M492.5 239.0V285.0M499.5 244.5V279.5M506.5 250.8V273.2M513.5 258.0V266.0M520.5 260.8V263.2M527.5 260.8V263.2M534.5 260.8V263.2M541.5 257.1V266.9M548.5 250.7V273.3M555.5 242.9V281.1M562.5 240.2V283.8M569.5 249.8V274.2M576.5 253.8V270.2M583.5 252.6V271.4M590.5 249.0V275.0M597.5 240.6V283.4M604.5 243.1V280.9M611.5 246.4V277.6M618.5 251.3V272.7M625.5 249.5V274.5M632.5 245.6V278.4M639.5 245.9V278.1M646.5 245.1V278.9M653.5 236.8V287.2M660.5 238.0V286.0M667.5 244.6V279.4M674.5 251.5V272.5M681.5 254.3V269.7M688.5 247.1V276.9M695.5 243.5V280.5M702.5 244.0V280.0M709.5 246.5V277.5M716.5 256.5V267.5M723.5 259.9V264.1M730.5 260.8V263.2M737.5 260.8V263.2M744.5 256.4V267.6M751.5 248.4V275.6M758.5 247.2V276.8M765.5 251.7V272.3M772.5 257.5V266.5M779.5 259.1V264.9M786.5 256.1V267.9M793.5 248.7V275.3M800.5 248.3V275.7M807.5 250.6V273.4M814.5 253.0V271.0M821.5 249.2V274.8M828.5 247.9V276.1M835.5 252.8V271.2M842.5 252.4V271.6M849.5 249.7V274.3M856.5 245.3V278.7M863.5 246.3V277.7M870.5 243.5V280.5M877.5 237.0V287.0M884.5 248.2V275.8M891.5 256.8V267.2M898.5 260.8V263.2"/>
+      </g>
+      <text class="a overl" x="871" y="320" font-size="11" text-anchor="middle" style="fill:#ff8a8a">0.30 s too long</text>
+      <g class="a badge">
+        <rect x="514" y="311" width="252" height="22" rx="11" fill="#3ecf8e" fill-opacity=".14" stroke="#3ecf8e" stroke-opacity=".6"/>
+        <use href="#tick" x="530" y="322"/>
+        <text x="542" y="326" font-size="11.5" style="fill:#7ee2b3">Sped up 1.18× · still starts at 7.80 s</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- scene 5: output -->
+  <g class="a sc5">
+    <use href="#screen" x="400" y="100"/>
+    <rect class="a lin prog" x="412" y="222" width="212" height="3" rx="1.5" fill="#8d9bff"/>
+    <rect x="538" y="110" width="88" height="20" rx="10" fill="#8d9bff"/>
+    <use href="#sine" transform="translate(551 120) scale(.55)" style="stroke:#0d1324"/>
+    <text x="561" y="124" font-size="10.5" class="b" style="fill:#0d1324">new voice</text>
+    <text x="400" y="256" font-size="13" class="b">Tutorial.out.mp4</text>
+    <text x="400" y="272" font-size="11" class="muted">written next to the original</text>
+    <g font-size="13">
+      <g class="a c1"><circle cx="684" cy="131" r="9" fill="#3ecf8e" fill-opacity=".14" stroke="#3ecf8e" stroke-opacity=".6"/><use href="#tick" x="684" y="131"/><text x="702" y="135.5">Picture copied, not re-encoded</text></g>
+      <g class="a c2"><circle cx="684" cy="163" r="9" fill="#3ecf8e" fill-opacity=".14" stroke="#3ecf8e" stroke-opacity=".6"/><use href="#tick" x="684" y="163"/><text x="702" y="167.5">Subtitles and chapters kept</text></g>
+      <g class="a c3"><circle cx="684" cy="195" r="9" fill="#3ecf8e" fill-opacity=".14" stroke="#3ecf8e" stroke-opacity=".6"/><use href="#tick" x="684" y="195"/><text x="702" y="199.5">Each line starts on its original cue</text></g>
+      <g class="a c4"><text x="675" y="240" font-size="11.5" class="muted">Audio-only input gives Narration.out.wav</text></g>
+    </g>
+  </g>
+</g>
+</svg>

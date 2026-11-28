@@ -2,15 +2,9 @@
 
 Replace the narration in an audio or video recording while keeping the original phrase timing.
 
-```mermaid
-flowchart LR
-    A[Audio input] --> T[Transcribe speech]
-    V[Video input] --> T
-    T --> E[Edit text and phrase timing]
-    E --> R[Render narration]
-    R -->|Audio input| O[Audio output]
-    R -->|Video input| P[Video with replaced audio]
-```
+<p align="center">
+  <img src="docs/how-it-works.svg" width="100%" alt="Video or audio goes in, Whisper transcribes timed phrases, you correct them in the browser, Kokoro regenerates each line fitted to its original slot, and the new voiceover replaces the old audio in place.">
+</p>
 
 ## Install on Linux
 
